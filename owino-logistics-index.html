@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c2b">
+<title>Owino Logistics Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#123c2b;--green2:#20583e;--gold:#e6b94f;--light:#f4f7f4;--red:#b83232;--border:#e2e9e3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#24352b}
+button,input,select,textarea{font:inherit}button{cursor:pointer}header{background:var(--green);color:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-weight:bold;font-size:19px;color:var(--gold)}nav{display:flex;gap:15px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}
+.hero{padding:85px 7%;background:linear-gradient(90deg,#092317e8,#09231777),url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1600&q=85') center/cover;color:white}
+.hero h1{font-size:clamp(32px,5vw,55px);max-width:700px}.hero p{font-size:18px;line-height:1.6;max-width:650px}
+.btn{border:0;border-radius:7px;padding:12px 17px;background:var(--gold);color:#17291e;font-weight:bold}.btn-green{background:var(--green);color:white}.btn-red{background:var(--red);color:white}.btn-small{padding:7px 10px;font-size:12px}
+section{padding:42px 6%}.title{text-align:center;color:var(--green)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px}
+.card,.panel,.auth-box,.track-box{background:white;border-radius:11px;padding:21px;box-shadow:0 3px 15px #0000000b;margin-bottom:15px}.card h3{color:var(--green)}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:7px;margin:6px 0 13px;background:white}
+label{font-size:13px;font-weight:bold;color:var(--green)}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}.muted{color:#718078;font-size:13px}.notice{padding:12px;border-radius:7px;background:#eaf3ed;margin:12px 0}.error{background:#fcebea;color:#9b2525}
+.auth-box,.track-box{max-width:650px;margin:25px auto}footer{background:var(--green);color:white;padding:30px 6%;line-height:1.8}
+.dashboard{display:grid;grid-template-columns:220px 1fr;min-height:100vh}.sidebar{background:var(--green);padding:18px 12px;color:white}.sidebar h2{color:var(--gold)}
+.side-btn{display:block;width:100%;padding:12px;margin:5px 0;border:0;border-radius:6px;text-align:left;background:transparent;color:white}
+.side-btn.active,.side-btn:hover{background:#ffffff20;color:var(--gold)}.dash-main{padding:23px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:13px;margin:20px 0}.stat{background:white;padding:17px;border-left:4px solid var(--gold);border-radius:9px}
+.stat strong{display:block;font-size:26px;color:var(--green);margin-top:8px}.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}td,th{padding:11px;text-align:left;border-bottom:1px solid var(--border)}th{background:#f0f5f0;color:var(--green)}
+.actions{display:flex;gap:5px;flex-wrap:wrap}#message{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:13px 18px;border-radius:8px;display:none;z-index:100;max-width:90%}
+@media(max-width:700px){.dashboard{grid-template-columns:1fr}.sidebar{display:flex;overflow-x:auto;gap:5px;padding:9px}.sidebar h2{display:none}.side-btn{width:auto;min-width:max-content}.dash-main{padding:12px}.form-row{grid-template-columns:1fr}header{justify-content:center}nav{justify-content:center}.hero{padding:55px 7%}}
+</style>
+</head>
+<body>
+<header><div class="logo">OWINO LOGISTICS CONNECT</div><nav>
+<a href="#home">Home</a><a href="#services">Services</a><a href="#track">Track</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#account" onclick="showAccount()">My Account</a>
+</nav></header>
+
+<div id="publicSite">
+<section class="hero" id="home"><h1>Moving Your Business Forward.</h1><p>Smart logistics solutions connecting businesses, people and destinations across Kenya and beyond.</p><a href="#track"><button class="btn">Track Shipment</button></a> <a href="#contact"><button class="btn btn-green">Contact Us</button></a></section>
+<section id="services"><h2 class="title">Our Logistics Services</h2><div class="grid">
+<div class="card"><h3>📦 Courier & Parcels</h3><p>Parcel and document delivery.</p></div><div class="card"><h3>🚛 Road Transport</h3><p>Transportation for goods and businesses.</p></div>
+<div class="card"><h3>🚢 Shipping & Cargo</h3><p>Shipping and cargo coordination.</p></div><div class="card"><h3>🌍 Freight Forwarding</h3><p>Connecting cargo movements.</p></div>
+<div class="card"><h3>🏬 Warehousing</h3><p>Storage and logistics coordination.</p></div><div class="card"><h3>📋 Logistics Management</h3><p>Organised delivery management.</p></div></div></section>
+<section id="track"><h2 class="title">Track Your Shipment</h2><div class="track-box"><label>Tracking Number</label><input id="publicTracking" placeholder="OWINO-XXXXXXXXXX"><button class="btn btn-green" onclick="publicTrack()">Track Shipment</button><div id="publicResult"></div></div></section>
+<section id="about"><h2 class="title">About Us</h2><div class="card"><h3>Smart Logistics. Reliable Deliveries. Connected Businesses.</h3><p>Owino Logistics Connect connects customers, businesses and transport operations through one organised digital system.</p><p>Founder: Michael Ouma Owino</p><p>Location: Mombasa, Kenya</p></div></section>
+<section id="contact"><h2 class="title">Contact Us</h2><div class="track-box"><p>WhatsApp: 0745666104</p><p>Email: michaelowino323@gmail.com</p><a href="https://wa.me/254745666104" target="_blank" rel="noopener"><button class="btn btn-green">Chat on WhatsApp</button></a></div></section>
+</div>
+
+<section id="account" class="hidden">
+<div class="auth-box" id="authBox"><h2 id="authTitle">Customer Login</h2><p class="muted">Access your Owino Logistics account.</p>
+<div id="signupFields" class="hidden"><label>Full Name</label><input id="regName" placeholder="Full name"><label>Phone Number</label><input id="regPhone" type="tel" placeholder="Phone number"><label>Company Name (optional)</label><input id="regCompany" placeholder="Company name"></div>
+<label>Email Address</label><input id="authEmail" type="email" autocomplete="email" placeholder="Email address"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Password">
+<button class="btn btn-green" id="loginBtn" type="button" onclick="login()">Log In</button> <button class="btn" id="signupBtn" type="button" onclick="showSignup()">Create Account</button><p id="authMessage" class="muted"></p></div>
+<div id="customerArea" class="hidden"><div class="track-box"><h2>My Shipments</h2><p id="customerWelcome"></p><button class="btn btn-green" onclick="loadCustomerShipments()">Refresh</button> <button class="btn btn-red" onclick="logout()">Log Out</button><div id="customerShipments"></div></div></div>
+</section>
+
+<div id="adminArea" class="dashboard hidden">
+<aside class="sidebar"><h2>OWINO ADMIN</h2>
+<button class="side-btn active" onclick="showPage('overview',this)">📊 Overview</button><button class="side-btn" onclick="showPage('shipments',this)">📦 Shipments</button><button class="side-btn" onclick="showPage('drivers',this)">👨‍✈️ Drivers</button><button class="side-btn" onclick="showPage('vehicles',this)">🚛 Fleet</button><button class="side-btn" onclick="showPage('customers',this)">👥 Customers</button><button class="side-btn owner-only" onclick="showPage('admins',this)">🔐 Admin Access</button><button class="side-btn" onclick="showPage('reports',this)">📄 Reports</button><button class="side-btn" onclick="logout()">🚪 Log Out</button></aside>
+<main class="dash-main"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h2>Management Dashboard</h2><p class="muted" id="adminIdentity"></p></div><button class="btn btn-green" onclick="refreshAdmin()">Refresh Data</button></div>
+<div id="page-overview" class="admin-page"><div class="stats"><div class="stat">Shipments<strong id="total">0</strong></div><div class="stat">In Transit<strong id="transit">0</strong></div><div class="stat">Delivered<strong id="delivered">0</strong></div><div class="stat">Drivers<strong id="driverCount">0</strong></div><div class="stat">Vehicles<strong id="vehicleCount">0</strong></div></div><div class="panel"><h3>Recent Shipments</h3><div id="recent"></div></div></div>
+<div id="page-shipments" class="admin-page hidden"><div class="panel"><h3>Create Shipment</h3><form id="shipmentForm"><div class="form-row"><div><label>Customer</label><select id="customerSelect" required></select></div><div><label>Shipment Type</label><select id="shipmentType"><option value="parcel">Parcel</option><option value="documents">Documents</option><option value="general_cargo">General Cargo</option><option value="container">Container</option><option value="commercial_goods">Commercial Goods</option></select></div></div>
+<div class="form-row"><div><label>Sender</label><input id="sender"></div><div><label>Receiver</label><input id="receiver"></div></div><div class="form-row"><div><label>Origin</label><input id="origin" required></div><div><label>Destination</label><input id="destination" required></div></div><div class="form-row"><div><label>Current Location</label><input id="location"></div><div><label>Estimated Delivery</label><input id="deliveryDate" type="date"></div></div><div class="form-row"><div><label>Driver</label><select id="driverSelect"></select></div><div><label>Vehicle</label><select id="vehicleSelect"></select></div></div><label>Description</label><textarea id="description"></textarea><button class="btn btn-green">Create Shipment</button></form></div>
+<div class="panel"><h3>Shipment Register</h3><input id="searchShipment" placeholder="Search shipments..." oninput="renderShipments()"><div id="shipmentTable"></div></div></div>
+<div id="page-drivers" class="admin-page hidden"><div class="panel"><h3>Register Driver</h3><form id="driverForm"><label>Full Name</label><input id="driverName" required><label>Phone</label><input id="driverPhone" required><label>Driving Licence</label><input id="driverLicense"><label>Availability</label><select id="driverAvailability"><option>Available</option><option>On Duty</option><option>Unavailable</option></select><button class="btn btn-green">Save Driver</button></form></div><div class="panel"><h3>Driver Register</h3><div id="driverTable"></div></div></div>
+<div id="page-vehicles" class="admin-page hidden"><div class="panel"><h3>Register Vehicle</h3><form id="vehicleForm"><label>Registration Number</label><input id="registration" required><label>Vehicle Type</label><select id="vehicleType"><option>Motorcycle</option><option>Van</option><option>Pickup</option><option>Truck</option><option>Trailer</option><option>Other</option></select><label>Model</label><input id="vehicleModel"><label>Status</label><select id="vehicleStatus"><option>Available</option><option>On Delivery</option><option>Under Maintenance</option></select><button class="btn btn-green">Save Vehicle</button></form></div><div class="panel"><h3>Fleet Register</h3><div id="vehicleTable"></div></div></div>
+<div id="page-customers" class="admin-page hidden"><div class="panel"><h3>Registered Customers</h3><div id="customerTable"></div></div></div>
+<div id="page-admins" class="admin-page hidden"><div class="panel"><h3>Administrator Access</h3><p class="muted">Only the owner can approve or reject administrator access.</p><div id="adminTable"></div></div></div>
+<div id="page-reports" class="admin-page hidden"><div class="panel"><h3>Shipment Reports</h3><button class="btn btn-green" onclick="downloadReport()">Download CSV Report</button></div></div>
+</main></div>
+<div id="message"></div><footer><h3>OWINO LOGISTICS CONNECT</h3>Smart Logistics. Reliable Deliveries. Connected Businesses.<br>Mombasa, Kenya<br>WhatsApp: 0745666104<br>Email: michaelowino323@gmail.com<br>© <span id="year"></span> Owino Logistics Connect</footer>
+
+<script>
+const SUPABASE_URL="https://fwqxvdryeklqiwxtfyiu.supabase.co";
+const SUPABASE_KEY="sb_publishable_te4FpV5sEV9JNpGlEZGySw_qnWLzhhn";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentRole=null,shipments=[],drivers=[],vehicles=[],customers=[],roles=[];
+document.getElementById("year").textContent=new Date().getFullYear();
+
+function notify(msg,error=false){const b=document.getElementById("message");b.textContent=msg;b.style.background=error?"#a52b24":"#123c2b";b.style.display="block";clearTimeout(window.noticeTimer);window.noticeTimer=setTimeout(()=>b.style.display="none",5000)}
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showAccount(){document.getElementById("account").classList.remove("hidden");document.getElementById("account").scrollIntoView({behavior:"smooth"})}
+function showSignup(){
+ document.getElementById("signupFields").classList.remove("hidden");document.getElementById("loginBtn").classList.add("hidden");document.getElementById("signupBtn").classList.add("hidden");
+ document.getElementById("authTitle").textContent="Create Customer Account";document.getElementById("authMessage").textContent="Enter your details to register.";
+ if(!document.getElementById("registerSubmitBtn")){let b=document.createElement("button");b.type="button";b.id="registerSubmitBtn";b.className="btn btn-green";b.style.marginTop="12px";b.textContent="Create My Account";b.onclick=signup;document.getElementById("authBox").appendChild(b)}
+ if(!document.getElementById("backLogin")){let b=document.createElement("button");b.type="button";b.id="backLogin";b.className="btn";b.style.marginTop="10px";b.textContent="Already have an account? Log In";b.onclick=showLogin;document.getElementById("authBox").appendChild(b)}
+}
+function showLogin(){document.getElementById("signupFields").classList.add("hidden");document.getElementById("loginBtn").classList.remove("hidden");document.getElementById("signupBtn").classList.remove("hidden");document.getElementById("authTitle").textContent="Customer Login";document.getElementById("authMessage").textContent="";document.getElementById("registerSubmitBtn")?.remove();document.getElementById("backLogin")?.remove()}
+async function signup(){
+ const full_name=document.getElementById("regName").value.trim(),phone=document.getElementById("regPhone").value.trim(),company_name=document.getElementById("regCompany").value.trim(),email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,btn=document.getElementById("registerSubmitBtn");
+ if(!full_name||!phone||!email||!password){notify("Please complete all required fields.",true);return}
+ if(password.length<6){notify("Password must contain at least 6 characters.",true);return}
+ btn.disabled=true;btn.textContent="Creating Account...";
+ try{const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,phone,company_name}}});if(error)throw error;
+  if(data.session&&data.user){currentUser=data.user;await loadSession()}else{notify("Account created. Check your email and confirm your address before logging in.");showLogin()}
+ }catch(e){notify("Registration failed: "+e.message,true)}finally{btn.disabled=false;btn.textContent="Create My Account"}
+}
+async function login(){
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,btn=document.getElementById("loginBtn");
+ if(!email||!password){notify("Enter email and password.",true);return}
+ btn.disabled=true;btn.textContent="Logging in...";
+ try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await loadSession()}catch(e){notify("Login failed: "+e.message,true)}finally{btn.disabled=false;btn.textContent="Log In"}
+}
+async function logout(){try{await db.auth.signOut()}catch(e){notify(e.message,true)}currentUser=null;currentRole=null;document.getElementById("adminArea").classList.add("hidden");document.getElementById("customerArea").classList.add("hidden");document.getElementById("publicSite").classList.remove("hidden");document.getElementById("account").classList.remove("hidden");document.getElementById("authBox").classList.remove("hidden");showLogin();notify("Logged out successfully")}
+async function loadSession(){
+ if(!currentUser)return;
+ const {data:role,error}=await db.from("user_roles").select("role,approval_status").eq("user_id",currentUser.id).maybeSingle();
+ if(error){notify("Account access error: "+error.message,true);return}
+ if(!role||role.approval_status!=="approved"){notify("Your account is awaiting approval or has no active role.",true);await db.auth.signOut();currentUser=null;return}
+ currentRole=role.role;document.getElementById("authBox").classList.add("hidden");document.getElementById("publicSite").classList.add("hidden");
+ if(["owner","admin"].includes(currentRole)){document.getElementById("account").classList.add("hidden");document.getElementById("adminArea").classList.remove("hidden");document.getElementById("adminIdentity").textContent=currentUser.email+" | "+currentRole.toUpperCase();document.querySelectorAll(".owner-only").forEach(x=>x.classList.toggle("hidden",currentRole!=="owner"));await refreshAdmin()}
+ else{document.getElementById("adminArea").classList.add("hidden");document.getElementById("account").classList.remove("hidden");document.getElementById("customerArea").classList.remove("hidden");document.getElementById("customerWelcome").textContent="Welcome, "+currentUser.email;await loadCustomerShipments()}
+}
+async function publicTrack(){
+ const n=document.getElementById("publicTracking").value.trim().toUpperCase(),box=document.getElementById("publicResult");if(!n){box.innerHTML='<div class="notice error">Enter tracking number.</div>';return}box.textContent="Searching...";
+ const {data,error}=await db.rpc("track_shipment",{p_tracking_number:n});if(error){box.innerHTML='<div class="notice error">'+safe(error.message)+'</div>';return}
+ const s=Array.isArray(data)?data[0]:data;if(!s){box.innerHTML='<div class="notice error">Shipment not found.</div>';return}
+ const {data:h,error:he}=await db.rpc("track_shipment_history",{p_tracking_number:n});
+ box.innerHTML=`<div class="panel"><h3>${safe(s.tracking_number)}</h3><p>Origin: ${safe(s.origin)}</p><p>Destination: ${safe(s.destination)}</p><p>Status: <b>${safe(s.status)}</b></p><p>Location: ${safe(s.current_location||"Not updated")}</p><p>Estimated delivery: ${safe(s.estimated_delivery||"Not available")}</p><h4>Shipment History</h4>${!he?(h||[]).map(x=>`<p>${safe(x.status)} — ${safe(x.location||"Not provided")}<br><small>${safe(new Date(x.created_at).toLocaleString())}</small></p>`).join(""):"History unavailable."}</div>`
+}
+async function loadCustomerShipments(){
+ const box=document.getElementById("customerShipments");if(!currentUser){box.textContent="Please log in again.";return}box.textContent="Loading...";
+ const {data,error}=await db.from("shipments").select("tracking_number,origin,destination,status,current_location,estimated_delivery,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){box.innerHTML='<div class="notice error">'+safe(error.message)+'</div>';return}
+ box.innerHTML=data?.length?data.map(s=>`<div class="panel"><h3>${safe(s.tracking_number)}</h3><p>${safe(s.origin)} → ${safe(s.destination)}</p><p>Status: <b>${safe(s.status)}</b></p><p>Location: ${safe(s.current_location||"Not updated")}</p><p>Estimated delivery: ${safe(s.estimated_delivery||"Not available")}</p></div>`).join(""):"No shipments found."
+}
+function showPage(page,button){document.querySelectorAll(".admin-page").forEach(p=>p.classList.add("hidden"));document.getElementById("page-"+page).classList.remove("hidden");document.querySelectorAll(".side-btn").forEach(b=>b.classList.remove("active"));button.classList.add("active");if(page==="admins")loadRoles()}
+async function refreshAdmin(){
+ if(!["owner","admin"].includes(currentRole))return;
+ await Promise.all([loadShipments(),loadDrivers(),loadVehicles(),loadCustomers()]);
+ renderShipments();renderDrivers();renderVehicles();renderCustomers();populateOptions();
+ document.getElementById("total").textContent=shipments.length;document.getElementById("transit").textContent=shipments.filter(s=>s.status==="in_transit").length;document.getElementById("delivered").textContent=shipments.filter(s=>s.status==="delivered").length;document.getElementById("driverCount").textContent=drivers.length;document.getElementById("vehicleCount").textContent=vehicles.length;document.getElementById("recent").innerHTML=shipmentTable(shipments.slice(0,8),false);
+ if(currentRole==="owner")await loadRoles()
+}
+async function loadShipments(){const {data,error}=await db.from("shipments").select("*").order("created_at",{ascending:false});if(error){notify("Shipments: "+error.message,true);return}shipments=data||[]}
+async function loadDrivers(){const {data,error}=await db.from("drivers").select("*").order("created_at",{ascending:false});if(error){notify("Drivers: "+error.message,true);return}drivers=data||[]}
+async function loadVehicles(){const {data,error}=await db.from("vehicles").select("*").order("created_at",{ascending:false});if(error){notify("Vehicles: "+error.message,true);return}vehicles=data||[]}
+async function loadCustomers(){const {data,error}=await db.from("profiles").select("*").order("created_at",{ascending:false});if(error){notify("Customers: "+error.message,true);return}customers=data||[]}
+function populateOptions(){
+ document.getElementById("customerSelect").innerHTML='<option value="">Select customer</option>'+customers.map(c=>`<option value="${safe(c.id)}">${safe(c.full_name||c.id)} — ${safe(c.phone||"")}</option>`).join("");
+ document.getElementById("driverSelect").innerHTML='<option value="">No driver assigned</option>'+drivers.map(d=>`<option value="${safe(d.id)}">${safe(d.full_name)} — ${safe(d.availability)}</option>`).join("");
+ document.getElementById("vehicleSelect").innerHTML='<option value="">No vehicle assigned</option>'+vehicles.map(v=>`<option value="${safe(v.id)}">${safe(v.registration)} — ${safe(v.vehicle_type)}</option>`).join("")
+}
+document.getElementById("shipmentForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!["owner","admin"].includes(currentRole)){notify("Not authorised.",true);return}
+ const customer_id=document.getElementById("customerSelect").value;if(!customer_id){notify("Select a customer.",true);return}
+ const record={tracking_number:"",customer_id,sender_name:document.getElementById("sender").value.trim(),receiver_name:document.getElementById("receiver").value.trim(),origin:document.getElementById("origin").value.trim(),destination:document.getElementById("destination").value.trim(),shipment_type:document.getElementById("shipmentType").value,status:"pending",current_location:document.getElementById("location").value.trim(),estimated_delivery:document.getElementById("deliveryDate").value||null,description:document.getElementById("description").value.trim(),driver_id:document.getElementById("driverSelect").value||null,vehicle_id:document.getElementById("vehicleSelect").value||null};
+ const {data,error}=await db.from("shipments").insert(record).select().single();if(error){notify("Create shipment: "+error.message,true);return}notify("Shipment created: "+data.tracking_number);e.target.reset();await refreshAdmin()
+});
+function shipmentTable(rows,actions=true){
+ if(!rows.length)return "<p>No shipments available.</p>";
+ return `<div class="table-wrap"><table><tr><th>Tracking</th><th>Origin</th><th>Destination</th><th>Status</th><th>Created</th>${actions?"<th>Actions</th>":""}</tr>${rows.map(s=>`<tr><td>${safe(s.tracking_number)}</td><td>${safe(s.origin)}</td><td>${safe(s.destination)}</td><td>${safe(s.status)}</td><td>${safe(new Date(s.created_at).toLocaleDateString())}</td>${actions?`<td class="actions"><button class="btn btn-small" onclick="updateShipment('${s.id}')">Update</button><button class="btn btn-small btn-green" onclick="assignShipment('${s.id}')">Assign</button>${currentRole==="owner"?`<button class="btn btn-small btn-red" onclick="deleteShipment('${s.id}')">Delete</button>`:""}</td>`:""}</tr>`).join("")}</table></div>`
+}
+function renderShipments(){const q=(document.getElementById("searchShipment").value||"").toLowerCase();document.getElementById("shipmentTable").innerHTML=shipmentTable(shipments.filter(s=>[s.tracking_number,s.origin,s.destination,s.status].join(" ").toLowerCase().includes(q)))}
+async function updateShipment(id){
+ const s=shipments.find(x=>x.id===id);if(!s)return;const opts=["pending","picked_up","in_transit","arrived_at_facility","out_for_delivery","delivered","cancelled"];const status=prompt("Enter status:\n"+opts.join(", "),s.status);if(status===null)return;const clean=status.trim().toLowerCase();if(!opts.includes(clean)){notify("Invalid status.",true);return}const location=prompt("Current location:",s.current_location||"");if(location===null)return;
+ const {error}=await db.from("shipments").update({status:clean,current_location:location.trim()}).eq("id",id);if(error){notify(error.message,true);return}notify("Shipment updated.");await refreshAdmin()
+}
+async function assignShipment(id){
+ const s=shipments.find(x=>x.id===id);if(!s)return;
+ const dlist=drivers.map((d,i)=>`${i+1}. ${d.full_name} (${d.phone})`).join("\n");const dc=prompt("Choose driver number:\n"+dlist+"\nEnter 0 to remove driver.","0");if(dc===null)return;const dn=Number(dc);if(!Number.isInteger(dn)||dn<0||dn>drivers.length){notify("Invalid driver selection.",true);return}
+ const vlist=vehicles.map((v,i)=>`${i+1}. ${v.registration} (${v.vehicle_type})`).join("\n");const vc=prompt("Choose vehicle number:\n"+vlist+"\nEnter 0 to remove vehicle.","0");if(vc===null)return;const vn=Number(vc);if(!Number.isInteger(vn)||vn<0||vn>vehicles.length){notify("Invalid vehicle selection.",true);return}
+ const {error}=await db.from("shipments").update({driver_id:dn?drivers[dn-1].id:null,vehicle_id:vn?vehicles[vn-1].id:null}).eq("id",id);if(error){notify(error.message,true);return}notify("Assignments updated.");await refreshAdmin()
+}
+async function deleteShipment(id){if(currentRole!=="owner"||!confirm("Delete this shipment?"))return;const {error}=await db.from("shipments").delete().eq("id",id);if(error){notify(error.message,true);return}notify("Shipment deleted.");await refreshAdmin()}
+document.getElementById("driverForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("drivers").insert({full_name:driverName.value.trim(),phone:driverPhone.value.trim(),license_number:driverLicense.value.trim(),availability:driverAvailability.value});if(error){notify(error.message,true);return}notify("Driver registered.");e.target.reset();await refreshAdmin()});
+function renderDrivers(){driverTable.innerHTML=drivers.length?`<div class="table-wrap"><table><tr><th>Name</th><th>Phone</th><th>Licence</th><th>Availability</th><th>Actions</th></tr>${drivers.map(d=>`<tr><td>${safe(d.full_name)}</td><td>${safe(d.phone)}</td><td>${safe(d.license_number)}</td><td>${safe(d.availability)}</td><td><button class="btn btn-small" onclick="editDriver('${d.id}')">Edit</button> <button class="btn btn-small btn-red" onclick="deleteDriver('${d.id}')">Delete</button></td></tr>`).join("")}</table></div>`:"No drivers registered."}
+async function editDriver(id){const d=drivers.find(x=>x.id===id);if(!d)return;const name=prompt("Driver name:",d.full_name);if(name===null)return;const phone=prompt("Phone:",d.phone);if(phone===null)return;const availability=prompt("Available, On Duty, Unavailable:",d.availability);if(availability===null)return;if(!["Available","On Duty","Unavailable"].includes(availability.trim())){notify("Invalid availability.",true);return}const {error}=await db.from("drivers").update({full_name:name.trim(),phone:phone.trim(),availability:availability.trim()}).eq("id",id);if(error){notify(error.message,true);return}await refreshAdmin()}
+async function deleteDriver(id){if(!confirm("Delete this driver?"))return;const {error}=await db.from("drivers").delete().eq("id",id);if(error){notify(error.message,true);return}await refreshAdmin()}
+document.getElementById("vehicleForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("vehicles").insert({registration:registration.value.trim().toUpperCase(),vehicle_type:vehicleType.value,model:vehicleModel.value.trim(),vehicle_status:vehicleStatus.value});if(error){notify(error.message,true);return}notify("Vehicle registered.");e.target.reset();await refreshAdmin()});
+function renderVehicles(){vehicleTable.innerHTML=vehicles.length?`<div class="table-wrap"><table><tr><th>Registration</th><th>Type</th><th>Model</th><th>Status</th><th>Actions</th></tr>${vehicles.map(v=>`<tr><td>${safe(v.registration)}</td><td>${safe(v.vehicle_type)}</td><td>${safe(v.model)}</td><td>${safe(v.vehicle_status)}</td><td><button class="btn btn-small" onclick="editVehicle('${v.id}')">Edit</button> <button class="btn btn-small btn-red" onclick="deleteVehicle('${v.id}')">Delete</button></td></tr>`).join("")}</table></div>`:"No vehicles registered."}
+async function editVehicle(id){const v=vehicles.find(x=>x.id===id);if(!v)return;const reg=prompt("Registration:",v.registration);if(reg===null)return;const model=prompt("Model:",v.model||"");if(model===null)return;const status=prompt("Available, On Delivery, Under Maintenance:",v.vehicle_status);if(status===null)return;if(!["Available","On Delivery","Under Maintenance"].includes(status.trim())){notify("Invalid vehicle status.",true);return}const {error}=await db.from("vehicles").update({registration:reg.trim().toUpperCase(),model:model.trim(),vehicle_status:status.trim()}).eq("id",id);if(error){notify(error.message,true);return}await refreshAdmin()}
+async function deleteVehicle(id){if(!confirm("Delete this vehicle?"))return;const {error}=await db.from("vehicles").delete().eq("id",id);if(error){notify(error.message,true);return}await refreshAdmin()}
+function renderCustomers(){customerTable.innerHTML=customers.length?`<div class="table-wrap"><table><tr><th>Name</th><th>Phone</th><th>Company</th></tr>${customers.map(c=>`<tr><td>${safe(c.full_name)}</td><td>${safe(c.phone)}</td><td>${safe(c.company_name)}</td></tr>`).join("")}</table></div>`:"No customers registered."}
+async function loadRoles(){if(currentRole!=="owner")return;const {data,error}=await db.from("user_roles").select("*").order("created_at",{ascending:false});if(error){notify("Admin list: "+error.message,true);return}roles=data||[];document.getElementById("adminTable").innerHTML=roles.map(r=>{const c=customers.find(x=>x.id===r.user_id);return `<div class="panel"><b>${safe(c?.full_name||r.user_id)}</b><p>Role: ${safe(r.role)} | Status: ${safe(r.approval_status)}</p>${r.user_id!==currentUser.id?`<button class="btn btn-small" onclick="manageAdmin('${r.user_id}','approve')">Approve Admin</button> <button class="btn btn-small btn-red" onclick="manageAdmin('${r.user_id}','reject')">Reject</button>`:""}</div>`}).join("")||"No accounts found."}
+async function manageAdmin(userId,action){if(currentRole!=="owner"||!confirm("Confirm "+action+" admin access?"))return;const {error}=await db.rpc("owner_manage_admin",{target_user:userId,action});if(error){notify(error.message,true);return}notify("Administrator access updated.");await loadRoles()}
+function downloadReport(){const rows=[["Tracking","Customer ID","Origin","Destination","Type","Status","Location","Estimated Delivery"]];shipments.forEach(s=>rows.push([s.tracking_number,s.customer_id,s.origin,s.destination,s.shipment_type,s.status,s.current_location,s.estimated_delivery]));const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="owino-logistics-report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function startup(){try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session){currentUser=data.session.user;await loadSession()}}catch(e){notify("Startup: "+e.message,true)}}
+let sessionLoading=false;
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session&&!sessionLoading){sessionLoading=true;currentUser=session.user;setTimeout(async()=>{try{await loadSession()}finally{sessionLoading=false}},0)}if(event==="SIGNED_OUT"){currentUser=null;currentRole=null}});
+startup();
+</script>
+</body>
+</html>
