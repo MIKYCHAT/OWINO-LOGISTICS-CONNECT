@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OWINO Logistics | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+--green:#073b2b;
+--dark:#09251e;
+--gold:#e8b84b;
+--bg:#f3f5f4;
+}
+
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:#26332d;
+}
+
+header{
+background:var(--dark);
+color:white;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h2{color:var(--gold)}
+
+.layout{
+display:flex;
+min-height:calc(100vh - 65px);
+}
+
+.sidebar{
+width:230px;
+background:var(--green);
+padding:20px 12px;
+color:white;
+}
+
+.sidebar button{
+width:100%;
+padding:14px;
+margin:5px 0;
+border:0;
+border-radius:5px;
+text-align:left;
+background:transparent;
+color:white;
+cursor:pointer;
+font-size:14px;
+}
+
+.sidebar button:hover,
+.sidebar button.active{
+background:var(--gold);
+color:#17251d;
+}
+
+main{
+flex:1;
+padding:25px;
+min-width:0;
+}
+
+.page{display:none}
+.page.active{display:block}
+
+h1{
+color:var(--green);
+margin-bottom:8px;
+}
+
+.subtitle{
+color:#777;
+margin-bottom:25px;
+font-size:14px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:15px;
+margin-bottom:25px;
+}
+
+.stat{
+background:white;
+padding:20px;
+border-radius:9px;
+box-shadow:0 2px 10px #00000008;
+}
+
+.stat h3{
+color:#777;
+font-size:13px;
+margin-bottom:10px;
+}
+
+.stat strong{
+font-size:27px;
+color:var(--green);
+}
+
+.panel{
+background:white;
+padding:22px;
+border-radius:9px;
+margin-bottom:20px;
+box-shadow:0 2px 10px #00000008;
+}
+
+.panel h2{
+font-size:19px;
+color:var(--green);
+margin-bottom:18px;
+}
+
+.form-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+}
+
+input,select,textarea{
+width:100%;
+padding:12px;
+border:1px solid #ddd;
+border-radius:5px;
+font-size:14px;
+background:white;
+}
+
+.btn{
+background:var(--green);
+color:white;
+border:0;
+padding:12px 18px;
+border-radius:5px;
+cursor:pointer;
+font-weight:bold;
+margin-top:12px;
+}
+
+.btn:hover{background:#12543e}
+
+.delete{
+background:#b52e2e;
+color:white;
+border:0;
+padding:7px 10px;
+border-radius:4px;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:650px;
+}
+
+th,td{
+padding:13px 10px;
+border-bottom:1px solid #eee;
+text-align:left;
+font-size:13px;
+}
+
+th{
+background:#f3f6f4;
+color:var(--green);
+}
+
+.table-wrap{overflow-x:auto}
+
+.badge{
+padding:5px 8px;
+border-radius:20px;
+font-size:11px;
+background:#eee;
+}
+
+.pending{background:#fff0c5;color:#805a00}
+.transit{background:#dcecff;color:#1355a0}
+.delivered{background:#d9f5e3;color:#14743c}
+
+.actions{
+display:flex;
+gap:6px;
+flex-wrap:wrap;
+}
+
+.search{
+max-width:350px;
+margin-bottom:15px;
+}
+
+.notice{
+background:#fff5d9;
+padding:13px;
+border-radius:6px;
+font-size:13px;
+margin-bottom:20px;
+color:#745000;
+}
+
+@media(max-width:800px){
+.layout{display:block}
+.sidebar{
+width:100%;
+display:flex;
+overflow-x:auto;
+gap:5px;
+padding:8px;
+}
+.sidebar button{
+min-width:120px;
+text-align:center;
+font-size:12px;
+}
+.stats{grid-template-columns:repeat(2,1fr)}
+main{padding:15px}
+}
+
+@media(max-width:480px){
+.form-grid{grid-template-columns:1fr}
+header{font-size:12px}
+.stats{gap:8px}
+.stat{padding:13px}
+.stat strong{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🚛 OWINO LOGISTICS</h2>
+<span>Operations Dashboard</span>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+<button class="active" onclick="showPage('overview',this)">
+📊 Overview
+</button>
+
+<button onclick="showPage('shipments',this)">
+📦 Shipments
+</button>
+
+<button onclick="showPage('drivers',this)">
+👨‍✈️ Drivers
+</button>
+
+<button onclick="showPage('fleet',this)">
+🚛 Fleet
+</button>
+
+<button onclick="showPage('reports',this)">
+📈 Reports
+</button>
+
+<button onclick="location.href='../index.html'">
+🌐 Main Website
+</button>
+
+</aside>
+
+<main>
+
+<!-- OVERVIEW -->
+
+<div class="page active" id="overview">
+
+<h1>Operations Overview</h1>
+
+<p class="subtitle">
+Welcome to Owino Logistics Connect management centre.
+</p>
+
+<div class="notice">
+DEMO MODE: Records are currently saved in this browser only.
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<h3>Total Shipments</h3>
+<strong id="totalShipments">0</strong>
+</div>
+
+<div class="stat">
+<h3>In Transit</h3>
+<strong id="inTransit">0</strong>
+</div>
+
+<div class="stat">
+<h3>Delivered</h3>
+<strong id="delivered">0</strong>
+</div>
+
+<div class="stat">
+<h3>Registered Drivers</h3>
+<strong id="totalDrivers">0</strong>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Recent Shipments</h2>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Tracking ID</th>
+<th>Customer</th>
+<th>Destination</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="recentShipments"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- SHIPMENTS -->
+
+<div class="page" id="shipments">
+
+<h1>Shipment Management</h1>
+
+<p class="subtitle">
+Register and monitor customer shipments.
+</p>
+
+<div class="panel">
+
+<h2>Register New Shipment</h2>
+
+<form id="shipmentForm">
+
+<div class="form-grid">
+
+<input id="customer" placeholder="Customer full name" required>
+
+<input id="phone" placeholder="Customer phone" required>
+
+<input id="pickup" placeholder="Pickup location" required>
+
+<input id="destination" placeholder="Delivery destination" required>
+
+<select id="shipmentType" required>
+<option value="">Shipment type</option>
+<option>Parcel</option>
+<option>Documents</option>
+<option>General Cargo</option>
+<option>Container</option>
+<option>Commercial Goods</option>
+</select>
+
+<select id="shipmentStatus">
+<option>Pending</option>
+<option>In Transit</option>
+<option>Delivered</option>
+</select>
+
+<input id="driverName" placeholder="Assigned driver (optional)">
+
+<input id="vehicle" placeholder="Vehicle registration (optional)">
+
+</div>
+
+<button class="btn" type="submit">
++ Register Shipment
+</button>
+
+</form>
+
+</div>
+
+<div class="panel">
+
+<h2>All Shipments</h2>
+
+<input class="search"
+id="shipmentSearch"
+placeholder="Search tracking number or customer..."
+oninput="renderShipments()">
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Tracking ID</th>
+<th>Customer</th>
+<th>Pickup</th>
+<th>Destination</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="shipmentTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- DRIVERS -->
+
+<div class="page" id="drivers">
+
+<h1>Driver Management</h1>
+
+<p class="subtitle">Register and manage delivery personnel.</p>
+
+<div class="panel">
+
+<h2>Register Driver</h2>
+
+<form id="driverForm">
+
+<div class="form-grid">
+
+<input id="driverFullName" placeholder="Driver full name" required>
+
+<input id="driverPhone" placeholder="Phone number" required>
+
+<input id="license" placeholder="Driving licence number">
+
+<select id="driverAvailability">
+<option>Available</option>
+<option>On Duty</option>
+<option>Unavailable</option>
+</select>
+
+</div>
+
+<button class="btn">+ Register Driver</button>
+
+</form>
+
+</div>
+
+<div class="panel">
+
+<h2>Registered Drivers</h2>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Phone</th>
+<th>Licence</th>
+<th>Availability</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="driverTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- FLEET -->
+
+<div class="page" id="fleet">
+
+<h1>Fleet Management</h1>
+
+<p class="subtitle">Manage company vehicles.</p>
+
+<div class="panel">
+
+<h2>Register Vehicle</h2>
+
+<form id="vehicleForm">
+
+<div class="form-grid">
+
+<input id="registration" placeholder="Vehicle registration" required>
+
+<select id="vehicleType">
+<option>Truck</option>
+<option>Van</option>
+<option>Pickup</option>
+<option>Motorcycle</option>
+<option>Trailer</option>
+<option>Other</option>
+</select>
+
+<input id="vehicleModel" placeholder="Vehicle model">
+
+<select id="vehicleStatus">
+<option>Available</option>
+<option>On Delivery</option>
+<option>Under Maintenance</option>
+</select>
+
+</div>
+
+<button class="btn">+ Register Vehicle</button>
+
+</form>
+
+</div>
+
+<div class="panel">
+
+<h2>Registered Vehicles</h2>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Registration</th>
+<th>Type</th>
+<th>Model</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="vehicleTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- REPORTS -->
+
+<div class="page" id="reports">
+
+<h1>Business Reports</h1>
+
+<p class="subtitle">Your current logistics performance.</p>
+
+<div class="stats">
+
+<div class="stat">
+<h3>All Shipments</h3>
+<strong id="reportTotal">0</strong>
+</div>
+
+<div class="stat">
+<h3>Pending</h3>
+<strong id="reportPending">0</strong>
+</div>
+
+<div class="stat">
+<h3>In Transit</h3>
+<strong id="reportTransit">0</strong>
+</div>
+
+<div class="stat">
+<h3>Success Rate</h3>
+<strong id="successRate">0%</strong>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Operational Summary</h2>
+
+<p id="reportSummary"></p>
+
+<button class="btn" onclick="exportReport()">
+Download Shipment Report
+</button>
+
+</div>
+
+</div>
+
+</main>
+</div>
+
+<script>
+
+const getData = key => {
+try {
+return JSON.parse(localStorage.getItem("owino_"+key)) || [];
+} catch(e) {
+return [];
+}
+};
+
+const saveData = (key,data) => {
+localStorage.setItem("owino_"+key,JSON.stringify(data));
+};
+
+let shipments=getData("shipments");
+let drivers=getData("drivers");
+let vehicles=getData("vehicles");
+
+function showPage(id,button){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
+document.getElementById(id).classList.add("active");
+
+document.querySelectorAll(".sidebar button").forEach(b=>{
+b.classList.remove("active");
+});
+
+button.classList.add("active");
+
+refresh();
+
+}
+
+function makeTracking(){
+return "OWC"+Date.now().toString().slice(-8);
+}
+
+document.getElementById("shipmentForm").onsubmit=function(e){
+
+e.preventDefault();
+
+const shipment={
+id:makeTracking(),
+customer:customer.value,
+phone:phone.value,
+pickup:pickup.value,
+destination:destination.value,
+type:shipmentType.value,
+status:shipmentStatus.value,
+driver:driverName.value,
+vehicle:vehicle.value,
+date:new Date().toLocaleDateString()
+};
+
+shipments.push(shipment);
+
+saveData("shipments",shipments);
+
+this.reset();
+
+refresh();
+
+alert("Shipment registered! Tracking number: "+shipment.id);
+
+};
+
+function renderShipments(){
+
+const query=document.getElementById("shipmentSearch").value.toLowerCase();
+
+const filtered=shipments.filter(s=>
+s.id.toLowerCase().includes(query) ||
+s.customer.toLowerCase().includes(query)
+);
+
+document.getElementById("shipmentTable").innerHTML=
+filtered.map(s=>`
+
+<tr>
+<td><strong>${s.id}</strong></td>
+<td>${escapeHTML(s.customer)}</td>
+<td>${escapeHTML(s.pickup)}</td>
+<td>${escapeHTML(s.destination)}</td>
+<td>
+<select onchange="changeStatus('${s.id}',this.value)">
+<option ${s.status==="Pending"?"selected":""}>Pending</option>
+<option ${s.status==="In Transit"?"selected":""}>In Transit</option>
+<option ${s.status==="Delivered"?"selected":""}>Delivered</option>
+</select>
+</td>
+<td>
+<button class="delete" onclick="deleteShipment('${s.id}')">Delete</button>
+</td>
+</tr>
+
+`).join("");
+
+}
+
+function changeStatus(id,status){
+
+shipments=shipments.map(s=>
+s.id===id?{...s,status}:s
+);
+
+saveData("shipments",shipments);
+
+refresh();
+
+}
+
+function deleteShipment(id){
+
+if(!confirm("Delete this shipment?"))return;
+
+shipments=shipments.filter(s=>s.id!==id);
+
+saveData("shipments",shipments);
+
+refresh();
+
+}
+
+document.getElementById("driverForm").onsubmit=function(e){
+
+e.preventDefault();
+
+drivers.push({
+name:driverFullName.value,
+phone:driverPhone.value,
+license:license.value,
+status:driverAvailability.value
+});
+
+saveData("drivers",drivers);
+
+this.reset();
+
+refresh();
+
+alert("Driver registered successfully!");
+
+};
+
+function renderDrivers(){
+
+document.getElementById("driverTable").innerHTML=
+drivers.map((d,i)=>`
+
+<tr>
+<td>${escapeHTML(d.name)}</td>
+<td>${escapeHTML(d.phone)}</td>
+<td>${escapeHTML(d.license)}</td>
+<td>${escapeHTML(d.status)}</td>
+<td><button class="delete" onclick="deleteDriver(${i})">Delete</button></td>
+</tr>
+
+`).join("");
+
+}
+
+function deleteDriver(i){
+
+if(!confirm("Delete driver?"))return;
+
+drivers.splice(i,1);
+
+saveData("drivers",drivers);
+
+refresh();
+
+}
+
+document.getElementById("vehicleForm").onsubmit=function(e){
+
+e.preventDefault();
+
+vehicles.push({
+registration:registration.value,
+type:vehicleType.value,
+model:vehicleModel.value,
+status:vehicleStatus.value
+});
+
+saveData("vehicles",vehicles);
+
+this.reset();
+
+refresh();
+
+alert("Vehicle registered successfully!");
+
+};
+
+function renderVehicles(){
+
+document.getElementById("vehicleTable").innerHTML=
+vehicles.map((v,i)=>`
+
+<tr>
+<td>${escapeHTML(v.registration)}</td>
+<td>${escapeHTML(v.type)}</td>
+<td>${escapeHTML(v.model)}</td>
+<td>${escapeHTML(v.status)}</td>
+<td><button class="delete" onclick="deleteVehicle(${i})">Delete</button></td>
+</tr>
+
+`).join("");
+
+}
+
+function deleteVehicle(i){
+
+if(!confirm("Delete vehicle?"))return;
+
+vehicles.splice(i,1);
+
+saveData("vehicles",vehicles);
+
+refresh();
+
+}
+
+function refresh(){
+
+document.getElementById("totalShipments").textContent=shipments.length;
+
+document.getElementById("inTransit").textContent=
+shipments.filter(s=>s.status==="In Transit").length;
+
+document.getElementById("delivered").textContent=
+shipments.filter(s=>s.status==="Delivered").length;
+
+document.getElementById("totalDrivers").textContent=drivers.length;
+
+document.getElementById("recentShipments").innerHTML=
+shipments.slice(-5).reverse().map(s=>`
+
+<tr>
+<td>${s.id}</td>
+<td>${escapeHTML(s.customer)}</td>
+<td>${escapeHTML(s.destination)}</td>
+<td>${escapeHTML(s.status)}</td>
+</tr>
+
+`).join("");
+
+renderShipments();
+renderDrivers();
+renderVehicles();
+
+const deliveredCount=shipments.filter(s=>s.status==="Delivered").length;
+
+const rate=shipments.length?
+Math.round(deliveredCount/shipments.length*100):0;
+
+document.getElementById("reportTotal").textContent=shipments.length;
+
+document.getElementById("reportPending").textContent=
+shipments.filter(s=>s.status==="Pending").length;
+
+document.getElementById("reportTransit").textContent=
+shipments.filter(s=>s.status==="In Transit").length;
+
+document.getElementById("successRate").textContent=rate+"%";
+
+document.getElementById("reportSummary").textContent=
+"Your platform currently has "+shipments.length+
+" registered shipments, "+drivers.length+
+" registered drivers and "+vehicles.length+
+" registered vehicles. "+deliveredCount+
+" shipments have been marked as delivered.";
+
+}
+
+function exportReport(){
+
+const rows=[
+["Tracking ID","Customer","Phone","Pickup","Destination","Type","Status","Driver","Vehicle","Date"]
+];
+
+shipments.forEach(s=>{
+rows.push([
+s.id,s.customer,s.phone,s.pickup,s.destination,
+s.type,s.status,s.driver,s.vehicle,s.date
+]);
+});
+
+const csv=rows.map(row=>
+row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")
+).join("\n");
+
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+a.href=url;
+a.download="owino-logistics-report.csv";
+a.click();
+
+URL.revokeObjectURL(url);
+
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+refresh();
+
+</script>
+
+</body>
+</html>
